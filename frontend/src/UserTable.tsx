@@ -25,25 +25,25 @@ function DaysCell({ days, label }: { days: number | null; label: string | null }
 export default function UserTable({ users }: { users: User[] }) {
   return (
     <div className="overflow-x-auto border border-gray-300">
-      <table className="w-full text-left whitespace-nowrap [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2">
+      <table className="w-full min-w-240 table-fixed text-left whitespace-nowrap [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2">
         <thead className="bg-gray-100">
           <tr>
             <th scope="col">Human User</th>
-            <th scope="col">Create Date</th>
-            <th scope="col">Password Changed Date</th>
-            <th scope="col">Days since change</th>
-            <th scope="col">Last Access Date</th>
-            <th scope="col">Days since access</th>
-            <th scope="col">MFA</th>
+            <th scope="col" className="w-28">Create Date</th>
+            <th scope="col" className="w-48">Password Changed Date</th>
+            <th scope="col" className="w-42">Days since change</th>
+            <th scope="col" className="w-36">Last Access Date</th>
+            <th scope="col" className="w-42">Days since access</th>
+            <th scope="col" className="w-14">MFA</th>
           </tr>
         </thead>
         <tbody>
           {users.map((user) => (
             <tr key={user.name} className="border-t border-gray-200 align-top">
-              <td>
+              <td className="whitespace-normal">
                 <span className="font-medium">{user.name}</span>
                 {user.warnings.map((warning) => (
-                  <p key={warning} className="max-w-52 text-xs whitespace-normal text-gray-700">
+                  <p key={warning} className="max-w-52 text-xs text-gray-700">
                     ! {warning}
                   </p>
                 ))}

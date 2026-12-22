@@ -46,6 +46,8 @@ export default function App() {
     if (value && !value.startsWith('0')) load(value)
   }
 
+  // The delay stops fast responses from flashing.
+  const dimmed = loading ? 'opacity-50 transition-opacity delay-150 duration-0' : ''
   const shownDate = draftDate ?? request.asOf ?? data?.asOf ?? ''
   const visibleUsers =
     data?.users.filter((user) => mfa === 'all' || user.mfaEnabled === (mfa === 'enabled')) ?? []
@@ -53,7 +55,7 @@ export default function App() {
   return (
     <main className="mx-auto max-w-6xl p-6 text-sm text-gray-900">
       <h1 className="text-xl font-semibold">User access review</h1>
-      <p className={`mt-1 min-h-5 text-gray-700 ${loading ? 'opacity-50' : ''}`}>
+      <p className={`mt-1 min-h-5 text-gray-700 ${dimmed}`}>
         {data && summarize(data.users)}
       </p>
 
@@ -92,7 +94,13 @@ export default function App() {
             <option value="disabled">Disabled</option>
           </select>
         </div>
-        <p role="status">{loading && (data ? 'Updating…' : 'Loading users…')}</p>
+        <p role="status">
+          {loading && (
+            <span className="transition-opacity delay-150 duration-0 starting:opacity-0">
+              {data ? 'Updating…' : 'Loading users…'}
+            </span>
+          )}
+        </p>
       </div>
 
       {error && (
@@ -109,7 +117,7 @@ export default function App() {
         </div>
       )}
       {data && (
-        <div aria-busy={loading} className={loading ? 'opacity-50' : ''}>
+        <div aria-busy={loading} className={dimmed}>
           {visibleUsers.length > 0 ? (
             <UserTable users={visibleUsers} />
           ) : (
