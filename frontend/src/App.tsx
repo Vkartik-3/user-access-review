@@ -6,7 +6,7 @@ function summarize(users: User[]) {
   const stale = users.filter((user) => user.passwordStale).length
   const inactive = users.filter((user) => user.inactive).length
   const withoutMfa = users.filter((user) => !user.mfaEnabled).length
-  return `${users.length} users · ${stale} stale passwords · ${inactive} inactive · ${withoutMfa} without MFA`
+  return `${users.length} users · ${stale} with stale passwords · ${inactive} inactive · ${withoutMfa} without MFA`
 }
 
 export default function App() {

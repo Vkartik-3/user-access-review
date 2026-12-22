@@ -69,7 +69,7 @@ test('the MFA filter shows the right users and leaves the summary alone', async 
   mockFetch((url) => reply(url))
   render(<App />)
   await screen.findByRole('table')
-  const summary = '3 users · 1 stale passwords · 1 inactive · 1 without MFA'
+  const summary = '3 users · 1 with stale passwords · 1 inactive · 1 without MFA'
   expect(names()).toEqual(['Alice', 'Bob', 'Carol'])
   screen.getByText(summary)
 
