@@ -32,10 +32,8 @@ func decodeUsers(t *testing.T, rec *httptest.ResponseRecorder) usersResponse {
 }
 
 func TestSampleOn2025_05_18(t *testing.T) {
-	const (
-		password = "Password was changed before the account was created"
-		access   = "Last access is before the account was created"
-	)
+	password := dateWarning{"passwordChangedAt", "Before account creation"}
+	access := dateWarning{"lastAccessAt", "Before account creation"}
 	want := []struct {
 		name            string
 		created         string
@@ -46,22 +44,25 @@ func TestSampleOn2025_05_18(t *testing.T) {
 		stale           bool
 		daysSinceAccess *int
 		inactive        bool
-		warnings        []string
+		warnings        []dateWarning
 	}{
-		{"Foo Bar1", "2020-10-01", "2021-10-01", "2025-01-04", true, days(1325), true, days(134), true, []string{}},
-		{"Foo1 Bar1", "2019-09-20", "2019-09-23", "2025-02-08", false, days(2064), true, days(99), true, []string{}},
-		{"Foo2 Bar2", "2022-02-03", "2022-02-03", "2025-02-12", false, days(1200), true, days(95), true, []string{}},
-		{"Foo3 Bar3", "2023-03-07", "2023-03-09", "2022-01-03", true, days(801), true, days(1231), true, []string{access}},
-		{"Foo Bar4", "2018-04-08", "2020-04-12", "2022-10-04", false, days(1862), true, days(957), true, []string{}},
-		{"Human1", "2018-04-08", "2024-06-02", "2025-01-03", true, days(350), false, days(135), true, []string{}},
-		{"Human2", "2018-04-08", "2022-08-22", "2025-05-03", false, days(1000), true, days(15), false, []string{}},
-		{"Human3", "2025-04-08", "2024-06-02", "2025-05-23", true, days(350), false, nil, false, []string{password}},
+		{"Foo Bar1", "2020-10-01", "2021-10-01", "2025-01-04", true, days(1325), true, days(134), true, []dateWarning{}},
+		{"Foo1 Bar1", "2019-09-20", "2019-09-23", "2025-02-08", false, days(2064), true, days(99), true, []dateWarning{}},
+		{"Foo2 Bar2", "2022-02-03", "2022-02-03", "2025-02-12", false, days(1200), true, days(95), true, []dateWarning{}},
+		{"Foo3 Bar3", "2023-03-07", "2023-03-09", "2022-01-03", true, days(801), true, days(1231), true, []dateWarning{access}},
+		{"Foo Bar4", "2018-04-08", "2020-04-12", "2022-10-04", false, days(1862), true, days(957), true, []dateWarning{}},
+		{"Human1", "2018-04-08", "2024-06-02", "2025-01-03", true, days(350), false, days(135), true, []dateWarning{}},
+		{"Human2", "2018-04-08", "2022-08-22", "2025-05-03", false, days(1000), true, days(15), false, []dateWarning{}},
+		{"Human3", "2025-04-08", "2024-06-02", "2025-05-23", true, days(350), false, nil, false, []dateWarning{password}},
 	}
 
 	// The clock is on another date, so this also proves asOf overrides it.
 	resp := decodeUsers(t, request("GET", "/api/users?asOf=2025-05-18", date(2030, 1, 1)))
 	if resp.AsOf != "2025-05-18" {
 		t.Errorf("asOf = %q, want 2025-05-18", resp.AsOf)
+	}
+	if want := (limitsResponse{365, 90}); resp.Limits != want {
+		t.Errorf("limits = %+v, want %+v", resp.Limits, want)
 	}
 	if len(resp.Users) != len(want) {
 		t.Fatalf("got %d users, want %d", len(resp.Users), len(want))
@@ -98,7 +99,7 @@ func TestFutureEventIsNullInJSON(t *testing.T) {
 	want := `{"name":"Human3","createdAt":"2025-04-08",` +
 		`"passwordChangedAt":"2024-06-02","daysSincePasswordChange":350,"passwordStale":false,` +
 		`"lastAccessAt":"2025-05-23","daysSinceAccess":null,"inactive":false,"mfaEnabled":true,` +
-		`"warnings":["Password was changed before the account was created"]}`
+		`"warnings":[{"field":"passwordChangedAt","message":"Before account creation"}]}`
 
 	rec := request("GET", "/api/users?asOf=2025-05-18", date(2030, 1, 1))
 	if !strings.Contains(rec.Body.String(), want) {

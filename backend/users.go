@@ -59,15 +59,22 @@ func isInactive(daysSinceAccess *int) bool {
 	return daysSinceAccess != nil && *daysSinceAccess >= inactiveAfterDays
 }
 
+// dateWarning says which date in a record cannot be right, and why.
+type dateWarning struct {
+	Field   string `json:"field"`
+	Message string `json:"message"`
+}
+
 // recordWarnings lists dates in the record that contradict each other. It
 // returns an empty slice, not nil, so the JSON is [] and not null.
-func recordWarnings(u user) []string {
-	warnings := []string{}
+func recordWarnings(u user) []dateWarning {
+	const message = "Before account creation"
+	warnings := []dateWarning{}
 	if u.passwordChangedAt.Before(u.createdAt) {
-		warnings = append(warnings, "Password was changed before the account was created")
+		warnings = append(warnings, dateWarning{"passwordChangedAt", message})
 	}
 	if u.lastAccessAt.Before(u.createdAt) {
-		warnings = append(warnings, "Last access is before the account was created")
+		warnings = append(warnings, dateWarning{"lastAccessAt", message})
 	}
 	return warnings
 }

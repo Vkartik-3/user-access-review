@@ -31,14 +31,14 @@ const carol: User = {
   daysSincePasswordChange: 20,
   passwordStale: false,
   daysSinceAccess: null,
-  warnings: ['Password was changed before the account was created'],
+  warnings: [{ field: 'passwordChangedAt', message: 'Before account creation' }],
 }
 
 const today = '2025-05-18'
 
 function reply(url: string, users = [alice, bob, carol]) {
   const asOf = new URL(url, 'http://test').searchParams.get('asOf') ?? today
-  return Response.json({ asOf, users })
+  return Response.json({ asOf, limits: { maxPasswordAgeDays: 400, inactiveAfterDays: 60 }, users })
 }
 
 function mockFetch(respond: (url: string, signal: AbortSignal) => Response | Promise<Response>) {
@@ -54,7 +54,7 @@ function names() {
 function cell(name: string, column: string) {
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent)
   const row = screen.getByRole('row', { name: new RegExp(`^${name}`) })
-  return within(row).getAllByRole('cell')[headers.indexOf(column)].textContent?.trim()
+  return within(row).getAllByRole('cell')[headers.findIndex((text) => text?.startsWith(column))].textContent?.trim()
 }
 
 const dateInput = () => screen.getByLabelText<HTMLInputElement>('As of')
@@ -99,12 +99,21 @@ test('stale and inactive labels appear only where the API flags them', async () 
   expect(cell('Bob', 'Days since access')).toBe('134 Inactive')
 })
 
-test('a null day count shows as N/A, and warnings show under the name', async () => {
+test('a null day count shows as N/A, and a warning shows under the date it is about', async () => {
   mockFetch((url) => reply(url))
   render(<App />)
   await screen.findByRole('table')
   expect(cell('Carol', 'Days since access')).toBe('N/A After review date')
-  expect(cell('Carol', 'Human User')).toContain('Password was changed before the account was created')
+  expect(cell('Carol', 'Password Changed Date')).toBe('Oct 1 2021Before account creation')
+  expect(cell('Carol', 'Last Access Date')).toBe('May 8 2025')
+})
+
+test('the column headings show the limits from the API', async () => {
+  mockFetch((url) => reply(url))
+  render(<App />)
+  await screen.findByRole('table')
+  screen.getByText('Stale after 400 days')
+  screen.getByText('Inactive from 60 days')
 })
 
 test('changing the date requests it, and Today requests no asOf', async () => {

@@ -119,7 +119,7 @@ export default function App() {
       {data && (
         <div aria-busy={loading} className={dimmed}>
           {visibleUsers.length > 0 ? (
-            <UserTable users={visibleUsers} />
+            <UserTable users={visibleUsers} limits={data.limits} />
           ) : (
             <p>No users match this filter.</p>
           )}

@@ -8,23 +8,30 @@ import (
 )
 
 type usersResponse struct {
-	AsOf  string         `json:"asOf"`
-	Users []userResponse `json:"users"`
+	AsOf   string         `json:"asOf"`
+	Limits limitsResponse `json:"limits"`
+	Users  []userResponse `json:"users"`
+}
+
+// limitsResponse lets the page show the limits without repeating them.
+type limitsResponse struct {
+	MaxPasswordAgeDays int `json:"maxPasswordAgeDays"`
+	InactiveAfterDays  int `json:"inactiveAfterDays"`
 }
 
 // userResponse is the JSON form of a user. Dates are YYYY-MM-DD strings. A day
 // count is null when the event is after asOf.
 type userResponse struct {
-	Name                    string   `json:"name"`
-	CreatedAt               string   `json:"createdAt"`
-	PasswordChangedAt       string   `json:"passwordChangedAt"`
-	DaysSincePasswordChange *int     `json:"daysSincePasswordChange"`
-	PasswordStale           bool     `json:"passwordStale"`
-	LastAccessAt            string   `json:"lastAccessAt"`
-	DaysSinceAccess         *int     `json:"daysSinceAccess"`
-	Inactive                bool     `json:"inactive"`
-	MFAEnabled              bool     `json:"mfaEnabled"`
-	Warnings                []string `json:"warnings"`
+	Name                    string        `json:"name"`
+	CreatedAt               string        `json:"createdAt"`
+	PasswordChangedAt       string        `json:"passwordChangedAt"`
+	DaysSincePasswordChange *int          `json:"daysSincePasswordChange"`
+	PasswordStale           bool          `json:"passwordStale"`
+	LastAccessAt            string        `json:"lastAccessAt"`
+	DaysSinceAccess         *int          `json:"daysSinceAccess"`
+	Inactive                bool          `json:"inactive"`
+	MFAEnabled              bool          `json:"mfaEnabled"`
+	Warnings                []dateWarning `json:"warnings"`
 }
 
 type errorResponse struct {
@@ -47,8 +54,9 @@ func usersHandler(now func() time.Time) http.HandlerFunc {
 		}
 
 		resp := usersResponse{
-			AsOf:  asOf.Format(time.DateOnly),
-			Users: make([]userResponse, 0, len(users)),
+			AsOf:   asOf.Format(time.DateOnly),
+			Limits: limitsResponse{maxPasswordAgeDays, inactiveAfterDays},
+			Users:  make([]userResponse, 0, len(users)),
 		}
 		for _, u := range users {
 			daysSinceChange := daysSince(u.passwordChangedAt, asOf)

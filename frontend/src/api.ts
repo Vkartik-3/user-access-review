@@ -1,3 +1,8 @@
+export interface DateWarning {
+  field: 'passwordChangedAt' | 'lastAccessAt'
+  message: string
+}
+
 export interface User {
   name: string
   createdAt: string
@@ -8,11 +13,12 @@ export interface User {
   daysSinceAccess: number | null
   inactive: boolean
   mfaEnabled: boolean
-  warnings: string[]
+  warnings: DateWarning[]
 }
 
 export interface UsersResponse {
   asOf: string
+  limits: { maxPasswordAgeDays: number; inactiveAfterDays: number }
   users: User[]
 }
 

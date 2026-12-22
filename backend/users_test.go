@@ -94,10 +94,8 @@ func TestIsInactive(t *testing.T) {
 }
 
 func TestRecordWarnings(t *testing.T) {
-	const (
-		password = "Password was changed before the account was created"
-		access   = "Last access is before the account was created"
-	)
+	password := dateWarning{"passwordChangedAt", "Before account creation"}
+	access := dateWarning{"lastAccessAt", "Before account creation"}
 	created := date(2025, 5, 18)
 	before, after := date(2025, 5, 17), date(2025, 5, 19)
 
@@ -105,13 +103,13 @@ func TestRecordWarnings(t *testing.T) {
 		name            string
 		passwordChanged time.Time
 		lastAccess      time.Time
-		want            []string
+		want            []dateWarning
 	}{
-		{"both after creation", after, after, []string{}},
-		{"both on creation day", created, created, []string{}},
-		{"password before creation", before, after, []string{password}},
-		{"access before creation", after, before, []string{access}},
-		{"both before creation", before, before, []string{password, access}},
+		{"both after creation", after, after, []dateWarning{}},
+		{"both on creation day", created, created, []dateWarning{}},
+		{"password before creation", before, after, []dateWarning{password}},
+		{"access before creation", after, before, []dateWarning{access}},
+		{"both before creation", before, before, []dateWarning{password, access}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
