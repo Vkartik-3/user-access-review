@@ -14,7 +14,7 @@ func main() {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	log.Printf("listening on http://%s", server.Addr)
+	log.Printf("starting on http://%s", server.Addr)
 	log.Fatal(server.ListenAndServe())
 }
 
