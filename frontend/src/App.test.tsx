@@ -69,16 +69,19 @@ test('the MFA filter shows the right users and leaves the summary alone', async 
   mockFetch((url) => reply(url))
   render(<App />)
   await screen.findByRole('table')
-  const summary = '3 users · 1 with stale passwords · 1 inactive · 1 without MFA'
+  const summary = ['Users3', 'Stale passwords1', 'Inactive1', 'Without MFA1', 'Date problems1']
+  const shownSummary = () => screen.getAllByRole('term').map((term) => term.parentElement?.textContent)
   expect(names()).toEqual(['Alice', 'Bob', 'Carol'])
-  screen.getByText(summary)
+  expect(shownSummary()).toEqual(summary)
+  screen.getByText('Showing 3 of 3')
 
   const filter = screen.getByLabelText('MFA')
   fireEvent.change(filter, { target: { value: 'enabled' } })
   expect(names()).toEqual(['Alice', 'Carol'])
   fireEvent.change(filter, { target: { value: 'disabled' } })
   expect(names()).toEqual(['Bob'])
-  screen.getByText(summary)
+  screen.getByText('Showing 1 of 3')
+  expect(shownSummary()).toEqual(summary)
 })
 
 test('says so when no user matches the filter', async () => {
@@ -93,17 +96,17 @@ test('stale and inactive labels appear only where the API flags them', async () 
   mockFetch((url) => reply(url))
   render(<App />)
   await screen.findByRole('table')
-  expect(cell('Alice', 'Days since change')).toBe('1325 Stale')
+  expect(cell('Alice', 'Days since change')).toBe('1325Stale')
   expect(cell('Alice', 'Days since access')).toBe('10')
   expect(cell('Bob', 'Days since change')).toBe('999')
-  expect(cell('Bob', 'Days since access')).toBe('134 Inactive')
+  expect(cell('Bob', 'Days since access')).toBe('134Inactive')
 })
 
 test('a null day count shows as N/A, and a warning shows under the date it is about', async () => {
   mockFetch((url) => reply(url))
   render(<App />)
   await screen.findByRole('table')
-  expect(cell('Carol', 'Days since access')).toBe('N/A After review date')
+  expect(cell('Carol', 'Days since access')).toBe('N/AAfter review date')
   expect(cell('Carol', 'Password Changed Date')).toBe('Oct 1 2021Before account creation')
   expect(cell('Carol', 'Last Access Date')).toBe('May 8 2025')
 })
