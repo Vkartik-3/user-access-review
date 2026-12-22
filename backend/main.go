@@ -9,7 +9,7 @@ import (
 func main() {
 	server := &http.Server{
 		// localhost only: the API has no login, so keep it off the network.
-		Addr:              "localhost:8080",
+		Addr:              "127.0.0.1:8080",
 		Handler:           newMux(time.Now),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
