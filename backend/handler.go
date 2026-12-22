@@ -25,7 +25,10 @@ type userResponse struct {
 // can fix the date.
 func usersHandler(now func() time.Time) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		resp := usersResponse{AsOf: now().UTC().Format(time.DateOnly)}
+		resp := usersResponse{
+			AsOf:  now().UTC().Format(time.DateOnly),
+			Users: make([]userResponse, 0, len(users)),
+		}
 		for _, u := range users {
 			resp.Users = append(resp.Users, userResponse{
 				Name:              u.name,
