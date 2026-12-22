@@ -11,7 +11,7 @@ function Summary({ users }: { users: User[] }) {
     ['Date problems', users.filter((user) => user.warnings.length > 0).length],
   ]
   return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-3">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded border border-slate-300 bg-white px-4 py-3 sm:grid-cols-5">
       {counts.map(([label, count]) => (
         <div key={label}>
           <dt className="text-slate-600">{label}</dt>
@@ -79,9 +79,9 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-6">
-        <div className={`min-h-12 ${dimmed}`}>{data && <Summary users={data.users} />}</div>
+        <div className={`min-h-18 ${dimmed}`}>{data && <Summary users={data.users} />}</div>
 
-        <div className="mt-6 mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="mt-5 mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2">
             <label htmlFor="as-of">As of</label>
             <input
@@ -105,16 +105,26 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="mfa">MFA</label>
-            <select
-              id="mfa"
-              value={mfa}
-              onChange={(event) => setMfa(event.target.value)}
-              className={controlStyle}
-            >
-              <option value="all">All</option>
-              <option value="enabled">Enabled</option>
-              <option value="disabled">Disabled</option>
-            </select>
+            <div className="relative">
+              <select
+                id="mfa"
+                value={mfa}
+                onChange={(event) => setMfa(event.target.value)}
+                className={`${controlStyle} appearance-none pr-9`}
+              >
+                <option value="all">All</option>
+                <option value="enabled">Enabled</option>
+                <option value="disabled">Disabled</option>
+              </select>
+              {/* Browsers draw their own arrow against the border, so this replaces it. */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="pointer-events-none absolute top-2.5 right-3 size-4 fill-none stroke-current stroke-2"
+              >
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </div>
           </div>
           {data && (
             <p className="text-slate-600">
