@@ -32,7 +32,7 @@ function Badge({ children }: { children: string }) {
 function DaysCell({ days, label }: { days: number | null; label: string | null }) {
   return (
     <td>
-      <span className="mr-2 inline-block w-9 text-right tabular-nums">{days ?? 'N/A'}</span>
+      <span className="mr-1 inline-block w-9 text-right tabular-nums">{days ?? 'N/A'}</span>{' '}
       {label && <Badge>{label}</Badge>}
       {days === null && <span className="text-xs text-slate-600">After review date</span>}
     </td>
