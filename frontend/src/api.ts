@@ -1,0 +1,25 @@
+export interface User {
+  name: string
+  createdAt: string
+  passwordChangedAt: string
+  daysSincePasswordChange: number | null
+  passwordStale: boolean
+  lastAccessAt: string
+  daysSinceAccess: number | null
+  inactive: boolean
+  mfaEnabled: boolean
+  warnings: string[]
+}
+
+export interface UsersResponse {
+  asOf: string
+  users: User[]
+}
+
+export async function fetchUsers(signal: AbortSignal): Promise<UsersResponse> {
+  const res = await fetch('/api/users', { signal })
+  if (!res.ok) {
+    throw new Error(`The server returned status ${res.status}.`)
+  }
+  return res.json()
+}
