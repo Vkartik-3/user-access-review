@@ -1,0 +1,9 @@
+# Go binary from running "go build" in backend/
+/backend/backend
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+
+# macOS
+.DS_Store
