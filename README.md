@@ -47,9 +47,9 @@ npm test -- --run
 
 ## Design notes
 
-- I put the calculations in Go because then there is one clock and one place for the rules. React only shows and filters the results, so a wrong clock on someone's laptop can't change the numbers.
+- I put the calculations in Go because then there is one clock and one place for the rules. Keeping the rules in one place makes them easier to test, and React only shows and filters the results.
 - I count whole calendar days in UTC so the time of day never changes a count. If something happened after the chosen date, the page shows N/A, because a negative number of days would be confusing.
-- I took the limits from the brief and made them exact, so it is clear what happens right at the limit. A password is stale after more than 365 days, and a user is inactive at 90 days or more.
+- I took the limits from the brief and made them exact, so it is clear what happens right at the limit. I read "over a year" as more than 365 days for a stale password, and a user is inactive at 90 days or more.
 - I added the date box because today every sample user is past both limits, so you need another date to see a difference. It works out the ages again from the current records, so it does not show what the records looked like on that date.
 - I didn't use a database because there are only eight records, and keeping them in the Go code makes setup short. The downside is that changing a record means changing the code.
 
