@@ -2,6 +2,11 @@ package main
 
 import "time"
 
+const (
+	maxPasswordAgeDays = 365 // a password is stale when it is older than this
+	inactiveAfterDays  = 90  // a user is inactive at this many days or more
+)
+
 // user is one stored record. All dates are midnight UTC.
 type user struct {
 	name              string
@@ -26,4 +31,43 @@ var users = []user{
 
 func date(year int, month time.Month, day int) time.Time {
 	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+}
+
+// utcDate drops the time of day, leaving midnight on t's calendar date in UTC.
+func utcDate(t time.Time) time.Time {
+	year, month, day := t.UTC().Date()
+	return date(year, month, day)
+}
+
+// daysSince counts whole days from event to asOf. Both must be midnight UTC.
+// It returns nil if the event is after asOf.
+func daysSince(event, asOf time.Time) *int {
+	if event.After(asOf) {
+		return nil
+	}
+	const secondsPerDay = 24 * 60 * 60
+	// Not asOf.Sub(event): a Duration cannot hold more than about 292 years.
+	days := int((asOf.Unix() - event.Unix()) / secondsPerDay)
+	return &days
+}
+
+func isPasswordStale(daysSinceChange *int) bool {
+	return daysSinceChange != nil && *daysSinceChange > maxPasswordAgeDays
+}
+
+func isInactive(daysSinceAccess *int) bool {
+	return daysSinceAccess != nil && *daysSinceAccess >= inactiveAfterDays
+}
+
+// recordWarnings lists dates in the record that contradict each other. It
+// returns an empty slice, not nil, so the JSON is [] and not null.
+func recordWarnings(u user) []string {
+	warnings := []string{}
+	if u.passwordChangedAt.Before(u.createdAt) {
+		warnings = append(warnings, "Password was changed before the account was created")
+	}
+	if u.lastAccessAt.Before(u.createdAt) {
+		warnings = append(warnings, "Last access is before the account was created")
+	}
+	return warnings
 }
