@@ -16,8 +16,8 @@ export interface UsersResponse {
   users: User[]
 }
 
-export async function fetchUsers(signal: AbortSignal): Promise<UsersResponse> {
-  const res = await fetch('/api/users', { signal })
+export async function fetchUsers(signal: AbortSignal, asOf?: string): Promise<UsersResponse> {
+  const res = await fetch(asOf ? `/api/users?asOf=${asOf}` : '/api/users', { signal })
   if (!res.ok) {
     throw new Error(`The server returned status ${res.status}.`)
   }
