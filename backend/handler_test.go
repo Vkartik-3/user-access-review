@@ -38,20 +38,24 @@ func TestSampleOn2025_05_18(t *testing.T) {
 	)
 	want := []struct {
 		name            string
+		created         string
+		passwordChanged string
+		lastAccess      string
+		mfa             bool
 		daysSinceChange *int
 		stale           bool
 		daysSinceAccess *int
 		inactive        bool
 		warnings        []string
 	}{
-		{"Foo Bar1", days(1325), true, days(134), true, []string{}},
-		{"Foo1 Bar1", days(2064), true, days(99), true, []string{}},
-		{"Foo2 Bar2", days(1200), true, days(95), true, []string{}},
-		{"Foo3 Bar3", days(801), true, days(1231), true, []string{access}},
-		{"Foo Bar4", days(1862), true, days(957), true, []string{}},
-		{"Human1", days(350), false, days(135), true, []string{}},
-		{"Human2", days(1000), true, days(15), false, []string{}},
-		{"Human3", days(350), false, nil, false, []string{password}},
+		{"Foo Bar1", "2020-10-01", "2021-10-01", "2025-01-04", true, days(1325), true, days(134), true, []string{}},
+		{"Foo1 Bar1", "2019-09-20", "2019-09-23", "2025-02-08", false, days(2064), true, days(99), true, []string{}},
+		{"Foo2 Bar2", "2022-02-03", "2022-02-03", "2025-02-12", false, days(1200), true, days(95), true, []string{}},
+		{"Foo3 Bar3", "2023-03-07", "2023-03-09", "2022-01-03", true, days(801), true, days(1231), true, []string{access}},
+		{"Foo Bar4", "2018-04-08", "2020-04-12", "2022-10-04", false, days(1862), true, days(957), true, []string{}},
+		{"Human1", "2018-04-08", "2024-06-02", "2025-01-03", true, days(350), false, days(135), true, []string{}},
+		{"Human2", "2018-04-08", "2022-08-22", "2025-05-03", false, days(1000), true, days(15), false, []string{}},
+		{"Human3", "2025-04-08", "2024-06-02", "2025-05-23", true, days(350), false, nil, false, []string{password}},
 	}
 
 	// The clock is on another date, so this also proves asOf overrides it.
@@ -66,6 +70,13 @@ func TestSampleOn2025_05_18(t *testing.T) {
 		got := resp.Users[i]
 		if got.Name != w.name {
 			t.Errorf("user %d is %q, want %q", i, got.Name, w.name)
+		}
+		if got.CreatedAt != w.created || got.PasswordChangedAt != w.passwordChanged || got.LastAccessAt != w.lastAccess {
+			t.Errorf("%s dates: got %s, %s, %s; want %s, %s, %s", w.name,
+				got.CreatedAt, got.PasswordChangedAt, got.LastAccessAt, w.created, w.passwordChanged, w.lastAccess)
+		}
+		if got.MFAEnabled != w.mfa {
+			t.Errorf("%s mfaEnabled: got %t, want %t", w.name, got.MFAEnabled, w.mfa)
 		}
 		if !reflect.DeepEqual(got.DaysSincePasswordChange, w.daysSinceChange) || got.PasswordStale != w.stale {
 			t.Errorf("%s password: got %s days, stale %t; want %s, %t", w.name,
