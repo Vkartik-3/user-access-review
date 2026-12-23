@@ -6,6 +6,10 @@ A Go API that serves user records, and a React page that shows them in a table w
 
 The page opens on today's date in UTC, which can already be tomorrow in the US evening. Today every sample user is past both limits, so every row is highlighted. Set the date to May 18, 2025, as in the screenshot, to see the highlighting tell users apart.
 
+The same page on December 23, 2026, when I finished it. The day counts are worked out on every request, so they will be higher when you run it.
+
+![The table on December 23, 2026, with every user marked stale and inactive](docs/screenshot-today.png)
+
 ## Setup
 
 You need Go 1.24 or newer, and Node.js 20.19+, 22.13+, or 24 and newer.
