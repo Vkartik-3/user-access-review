@@ -22,7 +22,7 @@ function Summary({ users }: { users: User[] }) {
   )
 }
 
-const controlStyle = 'h-9 rounded border border-slate-400 bg-white px-3'
+const controlStyle = 'h-9 rounded border border-slate-500 bg-white px-3'
 
 export default function App() {
   const [request, setRequest] = useState<{ asOf?: string }>({})
@@ -83,7 +83,7 @@ export default function App() {
 
         <div className="mt-5 mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2">
-            <label htmlFor="as-of">As of</label>
+            <label htmlFor="as-of">As of (UTC)</label>
             <input
               id="as-of"
               type="date"

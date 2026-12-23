@@ -57,7 +57,7 @@ function cell(name: string, column: string) {
   return within(row).getAllByRole('cell')[headers.findIndex((text) => text?.startsWith(column))].textContent?.trim()
 }
 
-const dateInput = () => screen.getByLabelText<HTMLInputElement>('As of')
+const dateInput = () => screen.getByLabelText<HTMLInputElement>('As of (UTC)')
 const pickDate = (value: string) => fireEvent.change(dateInput(), { target: { value } })
 
 afterEach(() => {
