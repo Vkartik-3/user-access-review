@@ -2,23 +2,31 @@ import { useEffect, useState } from 'react'
 import { fetchUsers, type User, type UsersResponse } from './api.ts'
 import UserTable from './UserTable.tsx'
 
-function Summary({ users }: { users: User[] }) {
-  const counts = [
-    ['Users', users.length],
-    ['Stale passwords', users.filter((user) => user.passwordStale).length],
-    ['Inactive', users.filter((user) => user.inactive).length],
-    ['Without MFA', users.filter((user) => !user.mfaEnabled).length],
-    ['Date problems', users.filter((user) => user.warnings.length > 0).length],
-  ]
+const findings = {
+  stale: { label: 'Stale passwords', matches: (user: User) => user.passwordStale },
+  inactive: { label: 'Inactive', matches: (user: User) => user.inactive },
+  dates: { label: 'Date problems', matches: (user: User) => user.warnings.length > 0 },
+}
+type Finding = keyof typeof findings
+
+interface CountButtonProps {
+  label: string
+  count: number
+  selected: boolean
+  onClick: () => void
+}
+
+function CountButton({ label, count, selected, onClick }: CountButtonProps) {
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded border border-slate-300 bg-white px-4 py-3 sm:grid-cols-5">
-      {counts.map(([label, count]) => (
-        <div key={label}>
-          <dt className="text-slate-600">{label}</dt>
-          <dd className="text-xl font-semibold tabular-nums">{count}</dd>
-        </div>
-      ))}
-    </dl>
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className="cursor-pointer bg-white px-4 py-3 text-left first:col-span-2 hover:bg-slate-50 focus-visible:-outline-offset-2 aria-pressed:bg-slate-100 aria-pressed:inset-ring-2 aria-pressed:inset-ring-slate-600 sm:first:col-span-1"
+    >
+      <span className="block text-slate-600">{label}</span>{' '}
+      <span className="block text-xl font-semibold tabular-nums">{count}</span>
+    </button>
   )
 }
 
@@ -30,6 +38,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [mfa, setMfa] = useState('all')
+  const [finding, setFinding] = useState<Finding | null>(null)
   // What the date input holds while focused, which may be half typed.
   const [draftDate, setDraftDate] = useState<string | null>(null)
 
@@ -64,8 +73,24 @@ export default function App() {
   // The delay stops fast responses from flashing.
   const dimmed = loading ? 'opacity-50 transition-opacity delay-150 duration-0' : ''
   const shownDate = draftDate ?? request.asOf ?? data?.asOf ?? ''
-  const visibleUsers =
-    data?.users.filter((user) => mfa === 'all' || user.mfaEnabled === (mfa === 'enabled')) ?? []
+  const users = data?.users ?? []
+  const visibleUsers = users.filter(
+    (user) =>
+      (mfa === 'all' || user.mfaEnabled === (mfa === 'enabled')) &&
+      (!finding || findings[finding].matches(user)),
+  )
+
+  function findingButton(key: Finding) {
+    const { label, matches } = findings[key]
+    return (
+      <CountButton
+        label={label}
+        count={users.filter(matches).length}
+        selected={finding === key}
+        onClick={() => setFinding(finding === key ? null : key)}
+      />
+    )
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-sm text-slate-900">
@@ -79,7 +104,35 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-6">
-        <div className={`min-h-18 ${dimmed}`}>{data && <Summary users={data.users} />}</div>
+        <div className={`min-h-18 ${dimmed}`}>
+          {data && (
+            <div
+              role="group"
+              aria-label="Filter by count"
+              className="grid grid-cols-2 gap-px overflow-hidden rounded border border-slate-300 bg-slate-300 sm:grid-cols-5"
+            >
+              <CountButton
+                label="All users"
+                count={users.length}
+                selected={!finding && mfa === 'all'}
+                onClick={() => {
+                  setFinding(null)
+                  setMfa('all')
+                }}
+              />
+              {findingButton('stale')}
+              {findingButton('inactive')}
+              {/* Shares its state with the MFA dropdown, so the two always agree. */}
+              <CountButton
+                label="Without MFA"
+                count={users.filter((user) => !user.mfaEnabled).length}
+                selected={mfa === 'disabled'}
+                onClick={() => setMfa(mfa === 'disabled' ? 'all' : 'disabled')}
+              />
+              {findingButton('dates')}
+            </div>
+          )}
+        </div>
 
         <div className="mt-5 mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2">
@@ -128,7 +181,7 @@ export default function App() {
           </div>
           {data && (
             <p className="text-slate-600">
-              Showing {visibleUsers.length} of {data.users.length}
+              Showing {visibleUsers.length} of {users.length}
             </p>
           )}
           <p role="status">
@@ -158,7 +211,7 @@ export default function App() {
             {visibleUsers.length > 0 ? (
               <UserTable users={visibleUsers} limits={data.limits} />
             ) : (
-              <p>No users match this filter.</p>
+              <p>No users match these filters.</p>
             )}
           </div>
         )}

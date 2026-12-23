@@ -69,8 +69,9 @@ test('the MFA filter shows the right users and leaves the summary alone', async 
   mockFetch((url) => reply(url))
   render(<App />)
   await screen.findByRole('table')
-  const summary = ['Users3', 'Stale passwords1', 'Inactive1', 'Without MFA1', 'Date problems1']
-  const shownSummary = () => screen.getAllByRole('term').map((term) => term.parentElement?.textContent)
+  const summary = ['All users 3', 'Stale passwords 1', 'Inactive 1', 'Without MFA 1', 'Date problems 1']
+  const shownSummary = () =>
+    within(screen.getByRole('group')).getAllByRole('button').map((button) => button.textContent)
   expect(names()).toEqual(['Alice', 'Bob', 'Carol'])
   expect(shownSummary()).toEqual(summary)
   screen.getByText('Showing 3 of 3')
@@ -84,12 +85,37 @@ test('the MFA filter shows the right users and leaves the summary alone', async 
   expect(shownSummary()).toEqual(summary)
 })
 
+test('the counts filter the table, combine with MFA, and All users clears them', async () => {
+  mockFetch((url) => reply(url))
+  render(<App />)
+  await screen.findByRole('table')
+  const count = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) })
+  const mfa = screen.getByLabelText<HTMLSelectElement>('MFA')
+
+  fireEvent.click(count('Date problems'))
+  expect(names()).toEqual(['Carol'])
+  expect(count('Date problems').getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(count('Date problems'))
+  expect(names()).toEqual(['Alice', 'Bob', 'Carol'])
+
+  fireEvent.click(count('Without MFA'))
+  expect(mfa.value).toBe('disabled')
+  fireEvent.click(count('Inactive'))
+  expect(names()).toEqual(['Bob'])
+  fireEvent.click(count('Stale passwords'))
+  screen.getByText('No users match these filters.')
+
+  fireEvent.click(count('All users'))
+  expect(names()).toEqual(['Alice', 'Bob', 'Carol'])
+  expect(mfa.value).toBe('all')
+})
+
 test('says so when no user matches the filter', async () => {
   mockFetch((url) => reply(url, [alice]))
   render(<App />)
   await screen.findByRole('table')
   fireEvent.change(screen.getByLabelText('MFA'), { target: { value: 'disabled' } })
-  screen.getByText('No users match this filter.')
+  screen.getByText('No users match these filters.')
 })
 
 test('stale and inactive labels appear only where the API flags them', async () => {
