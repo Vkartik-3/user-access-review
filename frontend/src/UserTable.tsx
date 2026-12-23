@@ -50,7 +50,7 @@ export default function UserTable({ users, limits }: Props) {
       <table className="w-full min-w-270 table-fixed text-left whitespace-nowrap [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
         <thead className="bg-slate-100 align-top">
           <tr>
-            <th scope="col" className="sticky left-0 bg-slate-100 max-xl:shadow-[1px_0_var(--color-slate-300)]">Human User</th>
+            <th scope="col" className="sticky left-0 bg-slate-100 max-xl:after:absolute max-xl:after:inset-y-0 max-xl:after:right-0 max-xl:after:w-px max-xl:after:bg-slate-300">Human User</th>
             <th scope="col" className="w-32">Create Date</th>
             <th scope="col" className="w-52">Password Changed Date</th>
             <th scope="col" className="w-46">
@@ -68,7 +68,7 @@ export default function UserTable({ users, limits }: Props) {
         <tbody>
           {users.map((user) => (
             <tr key={user.name} className="group border-t border-slate-200 align-top hover:bg-slate-50">
-              <td className="sticky left-0 bg-white font-medium whitespace-normal group-hover:bg-slate-50 max-xl:shadow-[1px_0_var(--color-slate-300)]">{user.name}</td>
+              <td className="sticky left-0 bg-white font-medium whitespace-normal group-hover:bg-slate-50 max-xl:after:absolute max-xl:after:inset-y-0 max-xl:after:right-0 max-xl:after:w-px max-xl:after:bg-slate-300">{user.name}</td>
               <td>{formatDate(user.createdAt)}</td>
               <DateCell
                 date={user.passwordChangedAt}
