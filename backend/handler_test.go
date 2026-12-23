@@ -69,6 +69,9 @@ func TestSampleOn2025_05_18(t *testing.T) {
 	}
 	for i, w := range want {
 		got := resp.Users[i]
+		if got.ID != i+1 {
+			t.Errorf("%s id = %d, want %d", w.name, got.ID, i+1)
+		}
 		if got.Name != w.name {
 			t.Errorf("user %d is %q, want %q", i, got.Name, w.name)
 		}
@@ -96,7 +99,7 @@ func TestSampleOn2025_05_18(t *testing.T) {
 // Decoding into a struct cannot tell null from a missing field, so this
 // compares the raw JSON.
 func TestFutureEventIsNullInJSON(t *testing.T) {
-	want := `{"name":"Human3","createdAt":"2025-04-08",` +
+	want := `{"id":8,"name":"Human3","createdAt":"2025-04-08",` +
 		`"passwordChangedAt":"2024-06-02","daysSincePasswordChange":350,"passwordStale":false,` +
 		`"lastAccessAt":"2025-05-23","daysSinceAccess":null,"inactive":false,"mfaEnabled":true,` +
 		`"warnings":[{"field":"passwordChangedAt","message":"Before account creation"}]}`

@@ -22,6 +22,7 @@ type limitsResponse struct {
 // userResponse is the JSON form of a user. Dates are YYYY-MM-DD strings. A day
 // count is null when the event is after asOf.
 type userResponse struct {
+	ID                      int           `json:"id"`
 	Name                    string        `json:"name"`
 	CreatedAt               string        `json:"createdAt"`
 	PasswordChangedAt       string        `json:"passwordChangedAt"`
@@ -62,6 +63,7 @@ func usersHandler(now func() time.Time) http.HandlerFunc {
 			daysSinceChange := daysSince(u.passwordChangedAt, asOf)
 			daysSinceAccess := daysSince(u.lastAccessAt, asOf)
 			resp.Users = append(resp.Users, userResponse{
+				ID:                      u.id,
 				Name:                    u.name,
 				CreatedAt:               u.createdAt.Format(time.DateOnly),
 				PasswordChangedAt:       u.passwordChangedAt.Format(time.DateOnly),

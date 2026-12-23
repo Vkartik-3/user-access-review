@@ -67,7 +67,7 @@ export default function UserTable({ users, limits }: Props) {
         </thead>
         <tbody>
           {users.map((user) => (
-            <tr key={user.name} className="group border-t border-slate-200 align-top hover:bg-slate-50">
+            <tr key={user.id} className="group border-t border-slate-200 align-top hover:bg-slate-50">
               <td className="sticky left-0 bg-white font-medium whitespace-normal group-hover:bg-slate-50 max-xl:after:absolute max-xl:after:inset-y-0 max-xl:after:right-0 max-xl:after:w-px max-xl:after:bg-slate-300">{user.name}</td>
               <td>{formatDate(user.createdAt)}</td>
               <DateCell

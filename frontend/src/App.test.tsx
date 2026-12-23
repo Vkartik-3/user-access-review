@@ -4,6 +4,7 @@ import type { User } from './api.ts'
 import App from './App.tsx'
 
 const alice: User = {
+  id: 1,
   name: 'Alice',
   createdAt: '2020-10-01',
   passwordChangedAt: '2021-10-01',
@@ -18,6 +19,7 @@ const alice: User = {
 // Over both limits but only flagged inactive: the page must trust the flags.
 const bob: User = {
   ...alice,
+  id: 2,
   name: 'Bob',
   daysSincePasswordChange: 999,
   passwordStale: false,
@@ -27,6 +29,7 @@ const bob: User = {
 }
 const carol: User = {
   ...alice,
+  id: 3,
   name: 'Carol',
   daysSincePasswordChange: 20,
   passwordStale: false,
@@ -62,6 +65,7 @@ const pickDate = (value: string) => fireEvent.change(dateInput(), { target: { va
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -108,6 +112,23 @@ test('the counts filter the table, combine with MFA, and All users clears them',
   fireEvent.click(count('All users'))
   expect(names()).toEqual(['Alice', 'Bob', 'Carol'])
   expect(mfa.value).toBe('all')
+})
+
+test('two users with the same name both show, before and after filtering', async () => {
+  const consoleError = vi.spyOn(console, 'error')
+  mockFetch((url) => reply(url, [alice, { ...bob, name: 'Alice' }]))
+  render(<App />)
+  await screen.findByRole('table')
+  expect(names()).toEqual(['Alice', 'Alice'])
+
+  const filter = screen.getByLabelText('MFA')
+  fireEvent.change(filter, { target: { value: 'disabled' } })
+  expect(names()).toEqual(['Alice'])
+  fireEvent.change(filter, { target: { value: 'all' } })
+  expect(names()).toEqual(['Alice', 'Alice'])
+  screen.getByText('1325')
+  screen.getByText('999')
+  expect(consoleError).not.toHaveBeenCalled()
 })
 
 test('says so when no user matches the filter', async () => {
