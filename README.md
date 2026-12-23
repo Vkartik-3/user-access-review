@@ -4,7 +4,7 @@ A Go API that serves user records, and a React page that shows them in a table w
 
 ![The table with the review date set to May 18, 2025](docs/screenshot.png)
 
-The page opens on today's date, and today every sample user is past both limits, so every row is highlighted. Set the date to May 18, 2025, as in the screenshot, to see the highlighting tell users apart.
+The page opens on today's date in UTC, which can already be tomorrow in the US evening. Today every sample user is past both limits, so every row is highlighted. Set the date to May 18, 2025, as in the screenshot, to see the highlighting tell users apart.
 
 ## Setup
 
@@ -56,6 +56,7 @@ npm test -- --run
 - I didn't use a database because there are only eight records, and keeping them in the Go code makes setup short. The downside is that changing a record means changing the code.
 - I only use color to mark problems, so they are easy to spot. Each one also has words, like "Stale" or "Inactive", so you don't have to rely on the color.
 - The limits shown on the page come from the API, so they are set in one place. If I change a limit in Go, the page shows the new one.
+- The counts are also filters, so you can pick Inactive and Without MFA together to see which accounts to check first. They always count all users, so they don't change when you filter.
 - I didn't add a form for new users, because real accounts would come from an identity provider.
 
 ## What I noticed in the sample data
@@ -71,6 +72,6 @@ I kept every record as given. Some of these differences may be deliberate.
 
 - Sync users from an identity provider into a database.
 - Add login and role checks to the API.
-- Add pagination, and move the MFA filter and summary counts to the server. The page draws every row, so on my Mac changing the filter took about 35 ms with 1,000 users but about 280 ms with 10,000, which is slow enough to notice.
+- Add pagination, and move the filters and summary counts to the server. The page draws every row, so on my Mac changing a filter took about 35 ms with 1,000 users but about 300 ms with 10,000, which is slow enough to notice.
 - Handle users who have never signed in.
 - Add logging and metrics.
